@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Produtos</title>
+</head>
+
+<body>
+  <h1>Cadastro de Produtos</h1>
+
+  <form id="product-form">
+    <div>
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" type="text" required />
+    </div>
+
+    <div>
+      <label for="quantidade">Quantidade</label>
+      <input id="quantidade" name="quantidade" type="number" min="0" required />
+    </div>
+
+    <div>
+      <label for="descricao">Descricao</label>
+      <textarea id="descricao" name="descricao"></textarea>
+    </div>
+
+    <button type="submit">Salvar Produto</button>
+  </form>
+
+  <p id="message"></p>
+
+  <h2>Lista de Produtos</h2>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Quantidade</th>
+        <th>Descricao</th>
+      </tr>
+    </thead>
+    <tbody id="products-body"></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById('product-form')
+    const message = document.getElementById('message')
+    const productsBody = document.getElementById('products-body')
+
+    function setMessage(text) {
+      message.textContent = text
+    }
+
+    function renderProducts(products) {
+      productsBody.innerHTML = ''
+
+      for (const product of products) {
+        const tr = document.createElement('tr')
+        tr.innerHTML = `
+					<td>${product.id}</td>
+					<td>${product.nome}</td>
+					<td>${product.quantidade}</td>
+					<td>${product.descricao || ''}</td>
+				`
+        productsBody.appendChild(tr)
+      }
+    }
+
+    async function loadProducts() {
+      try {
+        console.log('Carregando produtos...')
+        const products = await window.api.listarProdutos()
+
+        console.log('Produtos carregados!')
+
+        renderProducts(products)
+      } catch (error) {
+        console.log('Erro ao listar produtos')
+        setMessage('Erro ao listar produtos: ' + error.message)
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+
+      const formData = new FormData(form)
+      const nome = formData.get('nome')
+      const quantidade = Number(formData.get('quantidade'))
+      const descricao = formData.get('descricao')
+
+
+      await window.api.criarProduto(nome, quantidade, descricao)
+      
+      form.reset()
+      setMessage('Produto salvo com sucesso.')
+      await loadProducts()
+    })
+    
+
+    loadProducts()
+  </script>
+</body>
+
+</html>
